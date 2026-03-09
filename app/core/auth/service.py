@@ -1,8 +1,8 @@
 import secrets
 
-from config import AuthConfig
+from app.core.config import settings
 from exceptions import AuthenticationError
-from models import User, TokenPair
+from app.models.user import User, TokenPair
 from hashing import hash_password, verify_password, needs_rehash
 from tokens import (create_access_token, create_refresh_token, decode_access_token, RefreshTokenStore, _utc_now)
 from rate_limiter import InMemoryRateLimiter, logger

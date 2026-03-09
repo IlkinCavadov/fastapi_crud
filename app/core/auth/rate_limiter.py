@@ -1,7 +1,7 @@
 import logging
 import time
 
-from config import AuthConfig
+from app.core.config import settings
 
 logger = logging.getLogger("auth")
 
@@ -34,8 +34,8 @@ class InMemoryRateLimiter:
         recent.append(now)
         self._attempts[username] = recent
         count = len(recent)
-        if count >= AuthConfig.MAX_FAILED_ATTEMPTS:
-            self._locked_until[username] = now + AuthConfig.LOCKOUT_SECONDS
+        if count >= settings.MAX_FAILED_ATTEMPTS:
+            self._locked_until[username] = now + settings.LOCKOUT_SECONDS
             logger.warning("Account locked: %s after %d failed attempts", username, count)
         return count
 

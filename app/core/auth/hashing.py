@@ -2,15 +2,15 @@ from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError, VerificationError, InvalidHashError
 from argon2.low_level import Type
 
-from config import AuthConfig
+from app.core.config import settings
 
 # Module-level singleton — PasswordHasher is thread-safe, build it once.
 _ph = PasswordHasher(
-    time_cost= AuthConfig.ARGON2_TIME_COST,
-    memory_cost=AuthConfig.ARGON2_MEMORY_COST,
-    parallelism=AuthConfig.ARGON2_PARALLELISM,
-    hash_len=AuthConfig.ARGON2_HASH_LEN,
-    salt_len=AuthConfig.ARGON2_SALT_LEN,
+    time_cost= settings.ARGON2_TIME_COST,
+    memory_cost=settings.ARGON2_MEMORY_COST,
+    parallelism=settings.ARGON2_PARALLELISM,
+    hash_len=settings.ARGON2_HASH_LEN,
+    salt_len=settings.ARGON2_SALT_LEN,
     type=Type.ID,
 )
 

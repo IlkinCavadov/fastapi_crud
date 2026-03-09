@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Optional
 import jwt
 
-from config import AuthConfig
+from app.core.config import settings
 
 
 def _utc_now() -> datetime:
@@ -16,7 +16,7 @@ def create_access_token(user_id: str, extra_claims: dict = None) -> tuple[str, d
     Do not include email, PII, or sensitive roles unless truly required.
     """
     now = _utc_now()
-    expires = now + timedelta(minutes=AuthConfig.ACCESS_TOKEN_EXPIRE_MINUTES)
+    expires = now + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     payload = {
         "sub": user_id,
         "iat": int(now.timestamp()),
@@ -31,7 +31,7 @@ def create_access_token(user_id: str, extra_claims: dict = None) -> tuple[str, d
             if k in ALLOWED:
                 payload[k] = v
 
-    token = jwt.encode(payload, AuthConfig.JWT_SECRET, algorithm=AuthConfig.JWT_ALGORITHM)
+    token = jwt.encode(payload, settings.JWT_SECRET, algorithm=settings.JWT_ALGORITHM)
     return token, expires
 
 def create_refresh_token(user_id: str) -> tuple[str, datetime]:
@@ -40,7 +40,7 @@ def create_refresh_token(user_id: str) -> tuple[str, datetime]:
     NOT a JWT — just a high-entropy secret that maps to a session record.
     """
     token = secrets.token_hex(48)   # 384 bits of entropy
-    expires = _utc_now() + timedelta(days=AuthConfig.REFRESH_TOKEN_EXPIRE_DAYS)
+    expires = _utc_now() + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS)
     return token, expires
 
 def decode_access_token(token: str) -> dict:
@@ -50,8 +50,8 @@ def decode_access_token(token: str) -> dict:
     """
     payload = jwt.decode(
         token,
-        AuthConfig.JWT_SECRET,
-        algorithms=[AuthConfig.JWT_ALGORITHM],
+        settings.JWT_SECRET,
+        algorithms=[settings.JWT_ALGORITHM],
         options={"require": ["exp", "iat", "sub", "jti", "type"]},
     )
     if payload.get("type") != "access":
