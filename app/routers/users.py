@@ -8,9 +8,9 @@ from app.schemas.user import UserResponse, UserUpdate
 from app.core.auth.permissions import require_role
 from app.core.auth.dependencies import get_current_user
 
-router = APIRouter(prefix="/users", tags=["Users"])
+router = APIRouter(tags=["Users"])
 
-@router.get("/", response_model=UserResponse)
+@router.get("/me", response_model=UserResponse)
 async def get_me(current_user: User = Depends(get_current_user)):
     return current_user
 
@@ -21,11 +21,11 @@ async def get_me(current_user: User = Depends(get_current_user)):
 @router.get("/", response_model=list[UserResponse])
 async def list_users(
         db: AsyncSession = Depends(get_db),
-        current_user:User = Depends(require_role(UserRole.admin)),
+        current_user:User = Depends(require_role(UserRole.superuser)),
 
 ):
     result = await db.execute(select(User))
-    return result
+    return result.scalars().all()
 
 
 

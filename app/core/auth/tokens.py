@@ -18,7 +18,7 @@ def create_access_token(user_id: str, extra_claims: dict = None) -> tuple[str, d
     now = _utc_now()
     expires = now + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     payload = {
-        "sub": user_id,
+        "sub": str(user_id),
         "iat": int(now.timestamp()),
         "exp": int(expires.timestamp()),
         "jti": secrets.token_hex(16),
