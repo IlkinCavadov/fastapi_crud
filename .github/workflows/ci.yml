@@ -1,0 +1,38 @@
+name: CI Pipeline
+on:
+  push:
+    branches: [ main ]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:15
+        env:
+          POSTGRES_DB: taskmanager
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ${{secrets.POSTGRES_PASSWORD}}
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+      - name: Build Docker image
+        run: docker build -t fastapi-crud:latest .
+      - name: Run Container
+        run: | 
+          docker run -d -p 8000:80 \
+              --name test-container \
+              --network host \
+              -e DATABASE_URL=${{secrets.DATABASE_URL}} \
+              -e JWT_SECRET=${{secrets.JWT_SECRET}} \
+              -e JWT_ALGORITHM=HS256 \
+              -e ACCESS_TOKEN_EXPIRE_MINUTES=15 \
+              -e REFRESH_TOKEN_EXPIRE_DAYS=30 \
+              fastapi-crud:latest
+
+      - name: Check container
+        run: docker ps | grep test-container
